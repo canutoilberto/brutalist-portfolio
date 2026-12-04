@@ -436,11 +436,26 @@
 }
 
 .portfolio-skill-list li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
   padding: 0.45rem 0.7rem;
   border: 1px solid var(--portfolio-ink);
   background: var(--portfolio-paper);
   font-weight: 700;
   font-size: clamp(0.875rem, 2.1vw, 1.2rem);
+}
+
+.portfolio-skill-icons {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.2rem;
+}
+
+.portfolio-skill-icon {
+  width: 1.2em;
+  height: 1.2em;
 }
 
 .portfolio-skill-art {

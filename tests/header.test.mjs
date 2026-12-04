@@ -54,3 +54,15 @@ test("a galeria tem controles identificados e os seis projetos no HTML", async (
     assert.match(html, new RegExp(`<button\\b(?=[^>]*aria-label="${label}")(?=[^>]*aria-controls="project-gallery")`));
   }
 });
+
+test("a seção Minha stack aponta para ícones locais e inclui GitLab em Ferramentas", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const sprite = await readFile(new URL("../public/stack-icons.svg", import.meta.url), "utf8");
+  const tools = html.match(/<ul\b[^>]*aria-label="Tecnologias de Ferramentas"[^>]*>[\s\S]*?<\/ul>/)?.[0];
+  const symbols = new Set([...sprite.matchAll(/<symbol\b[^>]*id="([^"]+)"/g)].map((match) => match[1]));
+  const references = new Set([...html.matchAll(/href="\/stack-icons\.svg#([^"]+)"/g)].map((match) => match[1]));
+
+  assert.ok(tools);
+  assert.match(tools, /<li><span[^>]*aria-hidden="true"[^>]*>.*?<use href="\/stack-icons\.svg#gitlab"><\/use>.*?<\/span>GitLab<\/li>/);
+  assert.deepEqual(references, symbols);
+});
