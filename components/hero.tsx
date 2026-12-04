@@ -36,7 +36,7 @@ export default function Hero() {
               <span className="portfolio-title-line"><span>Canuto</span></span>
             </h1>
             <p className="portfolio-description">
-              Desenvolvo aplicações web e móveis com React, TypeScript e Node.js.
+              Desenvolvo aplicações web e mobile com Next, TypeScript e Node.js.
             </p>
             <div className="portfolio-actions">
               <Link href="#projects" className="portfolio-action portfolio-action-primary">
