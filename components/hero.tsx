@@ -26,7 +26,7 @@ function resetPortrait(event: PointerEvent<HTMLDivElement>) {
 
 export default function Hero() {
   return (
-    <section id="home" aria-labelledby="hero-title" className="portfolio-hero">
+    <section id="home" tabIndex={-1} aria-labelledby="hero-title" className="portfolio-hero">
       <div className="portfolio-shell">
         <div className="portfolio-hero-grid">
           <div className="portfolio-intro">

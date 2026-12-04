@@ -29,3 +29,28 @@ test("o menu nas páginas jurídicas direciona para as seções da página inici
     }
   }
 });
+
+test("a navegação acompanha a ordem dos capítulos e oferece atalho para o conteúdo", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const chapters = ["home", "projects", "about", "skills", "contact"];
+  const nav = html.match(/<nav\b[^>]*id="portfolio-navigation"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+
+  assert.ok(nav);
+  assert.deepEqual([...nav.matchAll(/href="\/#([^"]+)"/g)].map((match) => match[1]), chapters);
+  assert.deepEqual([...html.matchAll(/<section\b[^>]*id="([^"]+)"[^>]*tabindex="-1"/g)].map((match) => match[1]), chapters);
+  assert.match(html, /href="#conteudo"/);
+  assert.match(html, /<main\b[^>]*id="conteudo"[^>]*tabindex="-1"/);
+});
+
+test("a galeria tem controles identificados e os seis projetos no HTML", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const gallery = html.match(/<ol\b[^>]*id="project-gallery"[^>]*>[\s\S]*?<\/ol>/)?.[0];
+
+  assert.ok(gallery);
+  assert.match(gallery, /tabindex="0"/);
+  assert.equal([...gallery.matchAll(/<article>/g)].length, 6);
+  assert.equal([...gallery.matchAll(/src="\/projetos\/[^"]+\.webp"/g)].length, 6);
+  for (const label of ["Projeto anterior", "Próximo projeto"]) {
+    assert.match(html, new RegExp(`<button\\b(?=[^>]*aria-label="${label}")(?=[^>]*aria-controls="project-gallery")`));
+  }
+});
