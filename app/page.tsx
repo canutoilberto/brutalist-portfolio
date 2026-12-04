@@ -6,11 +6,11 @@ import Contact from "@/components/contact"
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center">
+    <main id="conteudo" tabIndex={-1} className="portfolio-home">
       <Hero />
+      <Projects />
       <About />
       <Skills />
-      <Projects />
       <Contact />
     </main>
   )

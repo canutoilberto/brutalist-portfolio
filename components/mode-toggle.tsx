@@ -10,10 +10,11 @@ export function ModeToggle() {
   const { theme, setTheme } = useTheme()
   const [mounted, setMounted] = useState(false)
 
-  // Evita hidratação incorreta
   useEffect(() => {
+    // Converte a preferência "Sistema" salva antes da remoção dessa opção.
+    if (theme === "system") setTheme("light")
     setMounted(true)
-  }, [])
+  }, [theme, setTheme])
 
   if (!mounted) {
     return (
@@ -45,9 +46,6 @@ export function ModeToggle() {
         <DropdownMenuItem onClick={() => setTheme("dark")} className="cursor-pointer flex items-center gap-2">
           <Moon className="h-4 w-4" />
           <span>Escuro</span>
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => setTheme("system")} className="cursor-pointer flex items-center gap-2">
-          <span>Sistema</span>
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

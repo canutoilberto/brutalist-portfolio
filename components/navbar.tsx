@@ -1,118 +1,141 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { ModeToggle } from "./mode-toggle";
 import { usePathname } from "next/navigation";
-import { cn } from "@/lib/utils";
-import { useMobile } from "@/hooks/use-mobile";
-import { useTheme } from "next-themes";
-
-const navLinks = [
-  { href: "#home", label: "Início" },
-  { href: "#about", label: "Sobre" },
-  { href: "#skills", label: "Habilidades" },
-  { href: "#projects", label: "Projetos" },
-  { href: "#contact", label: "Contato" },
-];
+import { Menu, X } from "lucide-react";
+import { portfolioChapters } from "@/lib/portfolio-navigation";
+import { ModeToggle } from "./mode-toggle";
 
 export default function Navbar() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const pathname = usePathname();
-  const isMobile = useMobile();
-  const { theme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const [activeChapter, setActiveChapter] = useState(0);
+  const headerRef = useRef<HTMLElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const isHome = usePathname() === "/";
 
-  // Evita hidratação incorreta
   useEffect(() => {
-    setMounted(true);
-  }, []);
+    if (!isHome) return;
 
-  // Close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = () => {
-      if (isMenuOpen) setIsMenuOpen(false);
+    const header = headerRef.current;
+    const sections = portfolioChapters.map(({ id }) => document.getElementById(id));
+    let frame = 0;
+
+    function updatePosition() {
+      frame = 0;
+      if (!header) return;
+
+      const reader = document.documentElement;
+      const maximum = reader.scrollHeight - reader.clientHeight;
+      const progress = maximum > 0 ? Math.min(1, Math.max(0, window.scrollY / maximum)) : 0;
+      header.style.setProperty("--portfolio-progress", String(progress));
+
+      const readingLine = header.offsetHeight + reader.clientHeight * 0.22;
+      const current = sections.findLastIndex((section) =>
+        section && section.getBoundingClientRect().top <= readingLine
+      );
+      setActiveChapter(Math.max(0, current));
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = window.requestAnimationFrame(updatePosition);
+    }
+
+    const resizeObserver = new ResizeObserver(scheduleUpdate);
+    resizeObserver.observe(document.body);
+    window.addEventListener("scroll", scheduleUpdate, { passive: true });
+    window.addEventListener("resize", scheduleUpdate);
+    updatePosition();
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("scroll", scheduleUpdate);
+      window.removeEventListener("resize", scheduleUpdate);
+      window.cancelAnimationFrame(frame);
+      header?.style.removeProperty("--portfolio-progress");
     };
+  }, [isHome]);
 
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    function closeOutside(event: PointerEvent) {
+      if (event.target instanceof Node && !headerRef.current?.contains(event.target)) {
+        setIsMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("pointerdown", closeOutside);
+    return () => document.removeEventListener("pointerdown", closeOutside);
   }, [isMenuOpen]);
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur-sm transition-colors duration-300">
-      <div className="container flex h-16 items-center justify-between">
-        <Link
-          href="/"
-          className="flex items-center gap-2 font-bold text-2xl"
-          onClick={(e) => e.stopPropagation()}
-        >
-          <span className="neo-brutalism-pink px-2 py-1 text-white">DEV</span>
-          <span>NENO</span>
+    <header
+      ref={headerRef}
+      className="portfolio-header"
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && isMenuOpen) {
+          setIsMenuOpen(false);
+          toggleRef.current?.focus();
+        }
+      }}
+    >
+      {isHome && <a href="#conteudo" className="portfolio-skip">Ir para o conteúdo</a>}
+      <div className="portfolio-shell portfolio-header-inner">
+        <Link href="/" className="portfolio-brand" onClick={() => setIsMenuOpen(false)}>
+          <span>DEV</span> NENO
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center gap-6">
-          {navLinks.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className={cn(
-                "text-sm font-medium transition-colors hover:text-primary",
-                pathname === link.href
-                  ? "text-primary"
-                  : "text-muted-foreground"
-              )}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <ModeToggle />
-        </nav>
+        {isHome && (
+          <span className="portfolio-chapter-position">
+            <span className="sr-only">Capítulo atual: {portfolioChapters[activeChapter].label}</span>
+            <span aria-hidden="true">
+              {String(activeChapter + 1).padStart(2, "0")} / {String(portfolioChapters.length).padStart(2, "0")}
+            </span>
+          </span>
+        )}
 
-        {/* Mobile Navigation */}
-        <div className="md:hidden flex items-center gap-2">
-          <ModeToggle />
-          <Button
-            variant="ghost"
-            size="icon"
-            className="md:hidden neo-brutalism"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsMenuOpen(!isMenuOpen);
-            }}
-          >
-            {isMenuOpen ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Menu className="h-6 w-6" />
-            )}
-            <span className="sr-only">Toggle menu</span>
-          </Button>
-        </div>
+        <button
+          ref={toggleRef}
+          type="button"
+          className="portfolio-menu-toggle"
+          aria-label={isMenuOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={isMenuOpen}
+          aria-controls="portfolio-navigation"
+          onClick={() => setIsMenuOpen((open) => !open)}
+        >
+          {isMenuOpen ? <X aria-hidden="true" size={22} /> : <Menu aria-hidden="true" size={22} />}
+        </button>
 
-        {/* Mobile Menu */}
-        {isMenuOpen && isMobile && (
-          <div
-            className="absolute top-16 left-0 right-0 bg-background border-b neo-brutalism"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <nav className="container py-4 flex flex-col gap-4">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  className="text-lg font-medium py-2 hover:text-primary"
+        <nav
+          id="portfolio-navigation"
+          aria-label="Navegação principal"
+          className="portfolio-menu"
+          data-open={isMenuOpen}
+        >
+          <ul>
+            {portfolioChapters.map(({ id, label }, index) => (
+              <li key={id}>
+                <a
+                  href={`/#${id}`}
+                  aria-current={isHome && activeChapter === index ? "location" : undefined}
                   onClick={() => setIsMenuOpen(false)}
                 >
-                  {link.label}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        )}
+                  <span aria-hidden="true" className="portfolio-nav-index">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  {label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+
+        <div className="portfolio-theme">
+          <ModeToggle />
+        </div>
       </div>
+      {isHome && <div aria-hidden="true" className="portfolio-progress" />}
     </header>
   );
 }

@@ -93,15 +93,22 @@ export default function PoliticaDePrivacidade() {
           </p>
         </section>
 
-        <section>
+        <section id="cookies" className="scroll-mt-24">
           <h2 className="text-2xl font-semibold mb-4 text-foreground">
             7. Cookies
           </h2>
-          <p>
-            Utilizamos cookies e tecnologias similares para melhorar sua
-            experiência no site. Você pode controlar o uso de cookies através
-            das configurações do seu navegador.
-          </p>
+          <div className="space-y-3">
+            <p>O tema e a preferência sobre o reCAPTCHA são guardados no armazenamento local do navegador.</p>
+            <p>
+              O formulário usa o reCAPTCHA do Google para reduzir spam. O serviço só é carregado ao tentar
+              enviar o formulário, quando você o autoriza, e pode usar cookies como <code>_GRECAPTCHA</code>.
+              O e-mail é outra forma de entrar em contato.
+            </p>
+            <p>
+              Use “Configurar cookies” no rodapé para alterar sua escolha a qualquer momento. Você pode
+              remover cookies e dados já armazenados pelas configurações do seu navegador.
+            </p>
+          </div>
         </section>
 
         <section>

@@ -1,0 +1,85 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+
+const builtPages = new URL("../.next/server/app/", import.meta.url);
+
+test("a página inicial inclui o retrato e os destinos das ações", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+
+  assert.match(html, /<h1\b[^>]*id="hero-title"/);
+  assert.match(html, /<img\b(?=[^>]*alt="Retrato em pixel art de Ilberto Canuto[^"]*")(?=[^>]*src="\/retrato-ilberto\.webp")[^>]*>/);
+
+  for (const section of ["about", "projects", "contact"]) {
+    assert.ok(html.includes(`href="#${section}"`), `Ação ausente para ${section}`);
+    assert.ok(html.includes(`id="${section}"`), `Seção ausente para ${section}`);
+  }
+});
+
+test("o menu nas páginas jurídicas direciona para as seções da página inicial", async () => {
+  for (const route of ["politica-de-privacidade", "termos-de-uso"]) {
+    const html = await readFile(new URL(`${route}.html`, builtPages), "utf8");
+    const nav = html.match(/<nav\b[^>]*id="portfolio-navigation"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+
+    assert.ok(nav, `Navegação principal ausente em ${route}`);
+    assert.match(html, /<button\b(?=[^>]*aria-controls="portfolio-navigation")(?=[^>]*aria-expanded="false")/);
+
+    for (const section of ["home", "about", "skills", "projects", "contact"]) {
+      assert.ok(nav.includes(`href="/#${section}"`), `Link ausente para ${section} em ${route}`);
+    }
+  }
+});
+
+test("a navegação acompanha a ordem dos capítulos e oferece atalho para o conteúdo", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const chapters = ["home", "projects", "about", "skills", "contact"];
+  const nav = html.match(/<nav\b[^>]*id="portfolio-navigation"[^>]*>[\s\S]*?<\/nav>/)?.[0];
+
+  assert.ok(nav);
+  assert.deepEqual([...nav.matchAll(/href="\/#([^"]+)"/g)].map((match) => match[1]), chapters);
+  assert.deepEqual([...html.matchAll(/<section\b[^>]*id="([^"]+)"[^>]*tabindex="-1"/g)].map((match) => match[1]), chapters);
+  assert.match(html, /href="#conteudo"/);
+  assert.match(html, /<main\b[^>]*id="conteudo"[^>]*tabindex="-1"/);
+});
+
+test("a galeria tem controles identificados e os seis projetos no HTML", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const gallery = html.match(/<ol\b[^>]*id="project-gallery"[^>]*>[\s\S]*?<\/ol>/)?.[0];
+
+  assert.ok(gallery);
+  assert.match(gallery, /tabindex="0"/);
+  assert.equal([...gallery.matchAll(/<article>/g)].length, 6);
+  assert.equal([...gallery.matchAll(/src="\/projetos\/[^"]+\.webp"/g)].length, 6);
+  for (const label of ["Projeto anterior", "Próximo projeto"]) {
+    assert.match(html, new RegExp(`<button\\b(?=[^>]*aria-label="${label}")(?=[^>]*aria-controls="project-gallery")`));
+  }
+});
+
+test("a seção Minha stack aponta para ícones locais e inclui GitLab em Ferramentas", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const sprite = await readFile(new URL("../public/stack-icons.svg", import.meta.url), "utf8");
+  const tools = html.match(/<ul\b[^>]*aria-label="Tecnologias de Ferramentas"[^>]*>[\s\S]*?<\/ul>/)?.[0];
+  const symbols = new Set([...sprite.matchAll(/<symbol\b[^>]*id="([^"]+)"/g)].map((match) => match[1]));
+  const references = new Set([...html.matchAll(/href="\/stack-icons\.svg#([^"]+)"/g)].map((match) => match[1]));
+
+  assert.ok(tools);
+  assert.match(tools, /<li><span[^>]*aria-hidden="true"[^>]*>.*?<use href="\/stack-icons\.svg#gitlab"><\/use>.*?<\/span>GitLab<\/li>/);
+  assert.deepEqual(references, symbols);
+});
+
+test("o rodapé abre as preferências e a política descreve os cookies do reCAPTCHA", async () => {
+  for (const route of ["index", "politica-de-privacidade", "termos-de-uso"]) {
+    const html = await readFile(new URL(`${route}.html`, builtPages), "utf8");
+    const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+
+    assert.ok(footer);
+    assert.match(footer, /<button\b[^>]*aria-expanded="false"[^>]*>Configurar cookies<\/button>/);
+    assert.doesNotMatch(html, /<script\b[^>]*src="https:\/\/www\.google\.com\/recaptcha\//);
+  }
+
+  const privacy = await readFile(new URL("politica-de-privacidade.html", builtPages), "utf8");
+  const cookies = privacy.match(/<section\b[^>]*id="cookies"[^>]*>[\s\S]*?<\/section>/)?.[0];
+
+  assert.ok(cookies);
+  assert.match(cookies, /<code>_GRECAPTCHA<\/code>/);
+});
