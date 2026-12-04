@@ -4,6 +4,15 @@ import test from "node:test";
 
 const builtPages = new URL("../.next/server/app/", import.meta.url);
 
+test("a página inicial referencia um favicon no formato ICO", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const favicon = await readFile(new URL("../app/favicon.ico", import.meta.url));
+
+  assert.match(html, /<link\b(?=[^>]*rel="icon")(?=[^>]*href="\/favicon\.ico(?:\?[^"\s]*)?")/);
+  assert.deepEqual([...favicon.subarray(0, 4)], [0, 0, 1, 0]);
+  assert.ok(favicon.readUInt16LE(4) > 0);
+});
+
 test("a página inicial inclui o retrato e os destinos das ações", async () => {
   const html = await readFile(new URL("index.html", builtPages), "utf8");
 
