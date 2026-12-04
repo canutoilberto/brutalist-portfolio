@@ -182,6 +182,11 @@
   font-family: "Pixelify Sans", sans-serif;
 }
 
+:root {
+  --portfolio-header-content-height: 4.5rem;
+  --portfolio-header-border-width: 2px;
+}
+
 .portfolio-header,
 .portfolio-hero,
 .portfolio-section,
@@ -212,18 +217,18 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 2px solid var(--portfolio-ink);
+  border-bottom: var(--portfolio-header-border-width) solid var(--portfolio-ink);
 }
 
 main > section[id] {
-  scroll-margin-top: 4.5rem;
+  scroll-margin-top: var(--portfolio-header-content-height);
 }
 
 .portfolio-header-inner {
   display: flex;
   align-items: center;
   gap: clamp(0.5rem, 2vw, 2rem);
-  min-height: 4.5rem;
+  min-height: var(--portfolio-header-content-height);
 }
 
 .portfolio-brand {
@@ -292,13 +297,22 @@ main > section[id] {
 }
 
 .portfolio-hero {
+  --portfolio-header-height: calc(var(--portfolio-header-content-height) + var(--portfolio-header-border-width));
+  display: grid;
+  min-height: calc(100vh - var(--portfolio-header-height));
+  min-height: calc(100dvh - var(--portfolio-header-height));
   border-bottom: 2px solid var(--portfolio-ink);
+}
+
+.portfolio-hero > .portfolio-shell {
+  display: grid;
+  grid-template-rows: 1fr auto;
 }
 
 .portfolio-hero-grid {
   display: grid;
   gap: clamp(1.5rem, 5vw, 4.75rem);
-  padding-block: clamp(2rem, 6vw, 5rem) clamp(2rem, 4vw, 3.5rem);
+  padding-block: clamp(1.5rem, min(6vw, 5dvh), 5rem) clamp(1.5rem, min(4vw, 4dvh), 3.5rem);
 }
 
 .portfolio-intro {
@@ -470,7 +484,12 @@ main > section[id] {
   }
 
   .portfolio-title {
-    font-size: clamp(3.4rem, 9.1vw, 9.5rem);
+    font-size: clamp(3.4rem, min(9.1vw, 18dvh), 9.5rem);
+  }
+
+  .portfolio-portrait {
+    justify-self: end;
+    width: min(100%, 72dvh);
   }
 }
 
@@ -507,6 +526,57 @@ main > section[id] {
 
   .portfolio-portrait {
     width: min(100%, 30rem);
+  }
+}
+
+@media (max-width: 47.999rem) and (max-height: 45rem), (max-height: 32rem) {
+  .portfolio-hero-grid {
+    gap: 1rem;
+    padding-block: 1rem;
+  }
+
+  .portfolio-role {
+    margin-bottom: 0.65rem;
+  }
+
+  .portfolio-description {
+    margin-block: 0.8rem;
+  }
+
+  .portfolio-actions .portfolio-action {
+    padding-inline: 0.55rem;
+    font-size: 0.9375rem;
+  }
+}
+
+@media (max-width: 47.999rem) and (max-height: 45rem) {
+  .portfolio-title {
+    font-size: clamp(2.8rem, 12vw, 5rem);
+  }
+
+  .portfolio-portrait {
+    justify-self: center;
+    width: min(100%, 31dvh);
+  }
+}
+
+@media (min-width: 36rem) and (max-height: 32rem) {
+  .portfolio-hero-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    padding-block: 0.625rem;
+  }
+
+  .portfolio-title {
+    font-size: clamp(2.4rem, 11dvh, 4rem);
+  }
+
+  .portfolio-portrait {
+    justify-self: end;
+    width: min(100%, 60dvh);
+  }
+
+  .portfolio-hero-links {
+    padding-block: 0.125rem;
   }
 }
 

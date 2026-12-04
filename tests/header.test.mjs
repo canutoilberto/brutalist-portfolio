@@ -17,6 +17,7 @@ test("a página inicial inclui o retrato e os destinos das ações", async () =>
   const html = await readFile(new URL("index.html", builtPages), "utf8");
 
   assert.match(html, /<h1\b[^>]*id="hero-title"/);
+  assert.match(html, /<p class="portfolio-description">Desenvolvo aplicações web e mobile com Next, TypeScript e Node\.js\.<\/p>/);
   assert.match(html, /<img\b(?=[^>]*alt="Retrato em pixel art de Ilberto Canuto[^"]*")(?=[^>]*src="\/retrato-ilberto\.webp")[^>]*>/);
 
   for (const section of ["about", "projects", "contact"]) {
