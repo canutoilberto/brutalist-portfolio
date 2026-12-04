@@ -18,7 +18,17 @@ export default function About() {
           <h3>Trajetória</h3>
           <ol>
             <li>
-              <p className="portfolio-mono">Desde 2022</p>
+              <p className="portfolio-mono">Desde 2026</p>
+              <h4>Marcos Inácio Advogados</h4>
+              <p>Desenvolvedor pleno. Atuo com diferentes tecnologias e integrações com IA.</p>
+            </li>
+            <li>
+              <p className="portfolio-mono">2024–2026</p>
+              <h4>Fractal Tecnologia</h4>
+              <p>Desenvolvedor pleno com atuação em Python e Django.</p>
+            </li>
+            <li>
+              <p className="portfolio-mono">2022–2024</p>
               <h4>Rede Paraíba de Comunicação</h4>
               <p>Desenvolvedor fullstack em aplicações web e móveis com React, Next.js, Node.js, Docker e WordPress.</p>
             </li>
