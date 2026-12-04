@@ -6,6 +6,7 @@ import "./portfolio-chapters.css";
 import Navbar from "@/components/navbar";
 import Footer from "@/components/footer";
 import { ThemeProvider } from "@/components/theme-provider";
+import { CookiePreferencesProvider } from "@/components/cookie-preferences";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -32,9 +33,11 @@ export default function RootLayout({
           value={{ light: "light", dark: "dark", system: "light" }}
           disableTransitionOnChange={false}
         >
-          <Navbar />
-          {children}
-          <Footer />
+          <CookiePreferencesProvider>
+            <Navbar />
+            {children}
+            <Footer />
+          </CookiePreferencesProvider>
         </ThemeProvider>
       </body>
     </html>

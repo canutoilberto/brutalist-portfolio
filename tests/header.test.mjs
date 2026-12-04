@@ -66,3 +66,20 @@ test("a seção Minha stack aponta para ícones locais e inclui GitLab em Ferram
   assert.match(tools, /<li><span[^>]*aria-hidden="true"[^>]*>.*?<use href="\/stack-icons\.svg#gitlab"><\/use>.*?<\/span>GitLab<\/li>/);
   assert.deepEqual(references, symbols);
 });
+
+test("o rodapé abre as preferências e a política descreve os cookies do reCAPTCHA", async () => {
+  for (const route of ["index", "politica-de-privacidade", "termos-de-uso"]) {
+    const html = await readFile(new URL(`${route}.html`, builtPages), "utf8");
+    const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
+
+    assert.ok(footer);
+    assert.match(footer, /<button\b[^>]*aria-expanded="false"[^>]*>Configurar cookies<\/button>/);
+    assert.doesNotMatch(html, /<script\b[^>]*src="https:\/\/www\.google\.com\/recaptcha\//);
+  }
+
+  const privacy = await readFile(new URL("politica-de-privacidade.html", builtPages), "utf8");
+  const cookies = privacy.match(/<section\b[^>]*id="cookies"[^>]*>[\s\S]*?<\/section>/)?.[0];
+
+  assert.ok(cookies);
+  assert.match(cookies, /<code>_GRECAPTCHA<\/code>/);
+});

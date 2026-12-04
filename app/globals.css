@@ -185,7 +185,8 @@
 .portfolio-header,
 .portfolio-hero,
 .portfolio-section,
-.portfolio-footer {
+.portfolio-footer,
+.portfolio-cookie-notice {
   --portfolio-paper: #f8f5ef;
   --portfolio-ink: #171515;
   --portfolio-secondary: #4f4848;
@@ -195,7 +196,7 @@
   color: var(--portfolio-ink);
 }
 
-.dark :is(.portfolio-header, .portfolio-hero, .portfolio-section, .portfolio-footer) {
+.dark :is(.portfolio-header, .portfolio-hero, .portfolio-section, .portfolio-footer, .portfolio-cookie-notice) {
   --portfolio-paper: #1c191a;
   --portfolio-ink: #f8f5ef;
   --portfolio-secondary: #d2c6c6;

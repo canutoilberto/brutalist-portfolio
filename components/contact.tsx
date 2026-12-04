@@ -2,24 +2,19 @@
 
 import type React from "react";
 
-import { useState, useEffect } from "react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, MapPin, Phone, Send } from "lucide-react";
-import { useToast } from "@/hooks/use-toast";
+import { getRecaptchaToken } from "@/lib/recaptcha";
+import { useCookiePreferences } from "./cookie-preferences";
 
-declare global {
-  interface Window {
-    grecaptcha?: any;
-  }
-}
-
-const RECAPTCHA_SITE_KEY = "6LesbTgrAAAAAA2ztJBP7Xn8_MCB-7mpiyKN5oF5";
+const CONTACT_EMAIL = "canutoilberto@gmail.com";
 
 export default function Contact() {
-  const { toast } = useToast();
+  const { canUseRecaptcha, openPreferences } = useCookiePreferences();
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -27,15 +22,8 @@ export default function Contact() {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
-
-  useEffect(() => {
-    if (!window.grecaptcha) {
-      const script = document.createElement("script");
-      script.src = `https://www.google.com/recaptcha/api.js?render=${RECAPTCHA_SITE_KEY}`;
-      script.async = true;
-      document.body.appendChild(script);
-    }
-  }, []);
+  const [feedback, setFeedback] = useState("");
+  const submitButton = useRef<HTMLButtonElement>(null);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -46,15 +34,20 @@ export default function Contact() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!canUseRecaptcha()) {
+      setFeedback("Para usar o formulário, permita a verificação e tente enviar novamente.");
+      openPreferences(submitButton.current);
+      return;
+    }
+
+    setFeedback("");
     setIsSubmitting(true);
 
     try {
-      // Obter token do reCAPTCHA
-      const grecaptcha = (window as any).grecaptcha;
-      if (!grecaptcha) throw new Error("reCAPTCHA não carregado.");
-      const token = await grecaptcha.execute(RECAPTCHA_SITE_KEY, {
-        action: "submit",
-      });
+      const token = await getRecaptchaToken();
+      if (!canUseRecaptcha()) return;
 
       const response = await fetch("/api/contact", {
         method: "POST",
@@ -63,27 +56,18 @@ export default function Contact() {
       });
 
       if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.message || "Erro ao enviar mensagem.");
+        throw new Error("Erro ao enviar mensagem.");
       }
 
-      toast({
-        title: "Mensagem enviada!",
-        description: "Obrigado pelo contato. Responderei em breve.",
-      });
-
+      setFeedback("Mensagem enviada! Obrigado pelo contato.");
       setFormData({
         name: "",
         email: "",
         subject: "",
         message: "",
       });
-    } catch (error: any) {
-      toast({
-        title: "Erro ao enviar mensagem",
-        description: error.message || "Tente novamente mais tarde.",
-        variant: "destructive",
-      });
+    } catch {
+      setFeedback("Não foi possível enviar a mensagem. Tente novamente ou entre em contato por e-mail.");
     } finally {
       setIsSubmitting(false);
     }
@@ -93,8 +77,8 @@ export default function Contact() {
     {
       icon: <Mail aria-hidden="true" size={20} />,
       title: "Email",
-      value: "canutoilberto@gmail.com",
-      link: "mailto:canutoilberto@gmail.com",
+      value: CONTACT_EMAIL,
+      link: `mailto:${CONTACT_EMAIL}`,
     },
     {
       icon: <Phone aria-hidden="true" size={20} />,
@@ -152,10 +136,15 @@ export default function Contact() {
             <Label htmlFor="message">Mensagem</Label>
             <Textarea id="message" name="message" rows={5} value={formData.message} onChange={handleChange} required />
           </div>
-          <Button type="submit" className="portfolio-action portfolio-action-primary" disabled={isSubmitting}>
+          <p className="portfolio-contact-privacy">
+            O formulário usa o reCAPTCHA do Google. Você também pode{" "}
+            <a href={`mailto:${CONTACT_EMAIL}`}>enviar por e-mail</a>.
+          </p>
+          <Button ref={submitButton} type="submit" className="portfolio-action portfolio-action-primary" disabled={isSubmitting}>
             <Send aria-hidden="true" size={18} />
             {isSubmitting ? "Enviando..." : "Enviar mensagem"}
           </Button>
+          <p role="status" className="portfolio-contact-feedback">{feedback}</p>
         </form>
       </div>
     </section>

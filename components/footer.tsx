@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUp, Github, Linkedin, Mail, Twitter } from "lucide-react";
 import { portfolioChapters } from "@/lib/portfolio-navigation";
+import { CookiePreferencesButton } from "./cookie-preferences";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -61,6 +62,7 @@ export default function Footer() {
           <nav aria-label="Informações legais">
             <Link href="/termos-de-uso">Termos de uso</Link>
             <Link href="/politica-de-privacidade">Política de privacidade</Link>
+            <CookiePreferencesButton />
           </nav>
         </div>
       </div>
