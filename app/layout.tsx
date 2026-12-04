@@ -26,8 +26,9 @@ export default function RootLayout({
       <body className={spaceGrotesk.className}>
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
-          enableSystem
+          defaultTheme="light"
+          enableSystem={false}
+          value={{ light: "light", dark: "dark", system: "light" }}
           disableTransitionOnChange={false}
         >
           <Navbar />
