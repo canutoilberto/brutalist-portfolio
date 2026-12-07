@@ -57,7 +57,7 @@ export default function Hero() {
             <div className="portfolio-portrait-stage">
               <Image
                 src="/retrato-ilberto.webp"
-                alt="Retrato em pixel art de Ilberto Canuto sorrindo e apontando para cima"
+                alt="Retrato em pixel art de Ilberto Canuto, de braços cruzados"
                 width={1024}
                 height={1536}
                 priority

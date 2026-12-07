@@ -18,7 +18,7 @@ test("a página inicial inclui o retrato e os destinos das ações", async () =>
 
   assert.match(html, /<h1\b[^>]*id="hero-title"/);
   assert.match(html, /<p class="portfolio-description">Desenvolvo aplicações web e mobile com Next, TypeScript e Node\.js\.<\/p>/);
-  const portrait = html.match(/<img\b(?=[^>]*alt="Retrato em pixel art de Ilberto Canuto sorrindo e apontando para cima")(?=[^>]*src="\/retrato-ilberto\.webp")[^>]*>/)?.[0];
+  const portrait = html.match(/<img\b(?=[^>]*alt="Retrato em pixel art de Ilberto Canuto, de braços cruzados")(?=[^>]*src="\/retrato-ilberto\.webp")[^>]*>/)?.[0];
   assert.ok(portrait);
   assert.match(portrait, /\bwidth="1024"/);
   assert.match(portrait, /\bheight="1536"/);
