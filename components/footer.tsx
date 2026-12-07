@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp, Github, Linkedin, Mail, Twitter } from "lucide-react";
 import { portfolioChapters } from "@/lib/portfolio-navigation";
@@ -53,8 +54,13 @@ export default function Footer() {
               ))}
             </ul>
           </nav>
-          <a href="/#home" className="portfolio-text-link portfolio-back-top">
-            <ArrowUp aria-hidden="true" size={18} /> Voltar ao início
+          <a href="/#home" className="portfolio-back-top">
+            <span aria-hidden="true" className="portfolio-back-top-portrait">
+              <Image src="/retrato-voltar-ao-inicio.webp" alt="" width={280} height={420} />
+            </span>
+            <span className="portfolio-text-link portfolio-back-top-label">
+              <ArrowUp aria-hidden="true" size={18} /> Voltar ao início
+            </span>
           </a>
         </div>
         <div className="portfolio-footer-end">

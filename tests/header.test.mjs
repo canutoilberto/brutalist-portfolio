@@ -55,6 +55,16 @@ test("a navegação acompanha a ordem dos capítulos e oferece atalho para o con
   assert.match(html, /<main\b[^>]*id="conteudo"[^>]*tabindex="-1"/);
 });
 
+test("o link Voltar ao início inclui uma ilustração decorativa", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const backTop = html.match(/<a\b(?=[^>]*href="\/#home")(?=[^>]*class="portfolio-back-top")[^>]*>[\s\S]*?<\/a>/)?.[0];
+
+  assert.ok(backTop);
+  assert.match(backTop, /<span aria-hidden="true" class="portfolio-back-top-portrait">/);
+  assert.match(backTop, /<img\b(?=[^>]*alt="")(?=[^>]*src="\/retrato-voltar-ao-inicio\.webp")/);
+  assert.match(backTop, /Voltar ao início/);
+});
+
 test("a galeria tem controles identificados e os seis projetos no HTML", async () => {
   const html = await readFile(new URL("index.html", builtPages), "utf8");
   const gallery = html.match(/<ol\b[^>]*id="project-gallery"[^>]*>[\s\S]*?<\/ol>/)?.[0];
