@@ -18,7 +18,10 @@ test("a página inicial inclui o retrato e os destinos das ações", async () =>
 
   assert.match(html, /<h1\b[^>]*id="hero-title"/);
   assert.match(html, /<p class="portfolio-description">Desenvolvo aplicações web e mobile com Next, TypeScript e Node\.js\.<\/p>/);
-  assert.match(html, /<img\b(?=[^>]*alt="Retrato em pixel art de Ilberto Canuto[^"]*")(?=[^>]*src="\/retrato-ilberto\.webp")[^>]*>/);
+  const portrait = html.match(/<img\b(?=[^>]*alt="Retrato em pixel art de Ilberto Canuto, de braços cruzados")(?=[^>]*src="\/retrato-ilberto\.webp")[^>]*>/)?.[0];
+  assert.ok(portrait);
+  assert.match(portrait, /\bwidth="1024"/);
+  assert.match(portrait, /\bheight="1536"/);
 
   for (const section of ["about", "projects", "contact"]) {
     assert.ok(html.includes(`href="#${section}"`), `Ação ausente para ${section}`);
@@ -50,6 +53,16 @@ test("a navegação acompanha a ordem dos capítulos e oferece atalho para o con
   assert.deepEqual([...html.matchAll(/<section\b[^>]*id="([^"]+)"[^>]*tabindex="-1"/g)].map((match) => match[1]), chapters);
   assert.match(html, /href="#conteudo"/);
   assert.match(html, /<main\b[^>]*id="conteudo"[^>]*tabindex="-1"/);
+});
+
+test("o link Voltar ao início inclui uma ilustração decorativa", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const backTop = html.match(/<a\b(?=[^>]*href="\/#home")(?=[^>]*class="portfolio-back-top")[^>]*>[\s\S]*?<\/a>/)?.[0];
+
+  assert.ok(backTop);
+  assert.match(backTop, /<span aria-hidden="true" class="portfolio-back-top-portrait">/);
+  assert.match(backTop, /<img\b(?=[^>]*alt="")(?=[^>]*src="\/retrato-voltar-ao-inicio\.webp")/);
+  assert.match(backTop, /Voltar ao início/);
 });
 
 test("a galeria tem controles identificados e os seis projetos no HTML", async () => {
