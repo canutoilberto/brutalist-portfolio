@@ -90,13 +90,24 @@ test("a seção Minha stack aponta para ícones locais e inclui GitLab em Ferram
   assert.deepEqual(references, symbols);
 });
 
-test("o rodapé abre as preferências e a política descreve os cookies do reCAPTCHA", async () => {
+test("o contato oferece e-mail e LinkedIn sem formulário", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const contact = html.match(/<section\b[^>]*id="contact"[^>]*>[\s\S]*?<\/section>/)?.[0];
+  assert.ok(contact);
+  assert.match(contact, /href="mailto:canutoilberto@gmail\.com"/);
+  assert.match(contact, /Copiar e-mail/);
+  assert.match(contact, /role="status"/);
+  assert.match(contact, /href="https:\/\/www\.linkedin\.com\/in\/ilberto-canuto-469422212\/"/);
+  assert.doesNotMatch(contact, /<form\b/);
+});
+
+test("o rodapé aponta para as informações sobre armazenamento local", async () => {
   for (const route of ["index", "politica-de-privacidade", "termos-de-uso"]) {
     const html = await readFile(new URL(`${route}.html`, builtPages), "utf8");
     const footer = html.match(/<footer\b[^>]*>[\s\S]*?<\/footer>/)?.[0];
 
     assert.ok(footer);
-    assert.match(footer, /<button\b[^>]*aria-expanded="false"[^>]*>Configurar cookies<\/button>/);
+    assert.match(footer, /href="\/politica-de-privacidade#cookies"/);
     assert.doesNotMatch(html, /<script\b[^>]*src="https:\/\/www\.google\.com\/recaptcha\//);
   }
 
@@ -104,5 +115,5 @@ test("o rodapé abre as preferências e a política descreve os cookies do reCAP
   const cookies = privacy.match(/<section\b[^>]*id="cookies"[^>]*>[\s\S]*?<\/section>/)?.[0];
 
   assert.ok(cookies);
-  assert.match(cookies, /<code>_GRECAPTCHA<\/code>/);
+  assert.match(cookies, /tema claro e escuro/);
 });

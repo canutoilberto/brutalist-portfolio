@@ -35,7 +35,7 @@ export default function PoliticaDePrivacidade() {
               Informações de contato (nome, email) quando você nos envia uma
               mensagem
             </li>
-            <li>Dados de uso do site (cookies, logs de acesso)</li>
+            <li>Dados de uso do site, como logs de acesso</li>
             <li>Informações técnicas (navegador, dispositivo, endereço IP)</li>
           </ul>
         </section>
@@ -95,19 +95,11 @@ export default function PoliticaDePrivacidade() {
 
         <section id="cookies" className="scroll-mt-24">
           <h2 className="text-2xl font-semibold mb-4 text-foreground">
-            7. Cookies
+            7. Cookies e armazenamento local
           </h2>
           <div className="space-y-3">
-            <p>O tema e a preferência sobre o reCAPTCHA são guardados no armazenamento local do navegador.</p>
-            <p>
-              O formulário usa o reCAPTCHA do Google para reduzir spam. O serviço só é carregado ao tentar
-              enviar o formulário, quando você o autoriza, e pode usar cookies como <code>_GRECAPTCHA</code>.
-              O e-mail é outra forma de entrar em contato.
-            </p>
-            <p>
-              Use “Configurar cookies” no rodapé para alterar sua escolha a qualquer momento. Você pode
-              remover cookies e dados já armazenados pelas configurações do seu navegador.
-            </p>
+            <p>A escolha entre tema claro e escuro fica no armazenamento local do navegador. Você pode apagá-la nas configurações de dados do site.</p>
+            <p>Os links de contato abrem seu aplicativo de e-mail ou o LinkedIn. A mensagem é enviada pelo canal escolhido. Copiar o endereço grava apenas o e-mail de contato na sua área de transferência.</p>
           </div>
         </section>
 
