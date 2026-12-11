@@ -65,14 +65,19 @@ test("o link Voltar ao início inclui uma ilustração decorativa", async () => 
   assert.match(backTop, /Voltar ao início/);
 });
 
-test("a galeria tem controles identificados e os seis projetos no HTML", async () => {
+test("a galeria tem controles identificados e os sete projetos no HTML", async () => {
   const html = await readFile(new URL("index.html", builtPages), "utf8");
   const gallery = html.match(/<ol\b[^>]*id="project-gallery"[^>]*>[\s\S]*?<\/ol>/)?.[0];
 
   assert.ok(gallery);
   assert.match(gallery, /tabindex="0"/);
-  assert.equal([...gallery.matchAll(/<article>/g)].length, 6);
-  assert.equal([...gallery.matchAll(/src="\/projetos\/[^"]+\.webp"/g)].length, 6);
+  assert.equal([...gallery.matchAll(/<article>/g)].length, 7);
+  assert.equal([...gallery.matchAll(/src="\/projetos\/[^"]+\.webp"/g)].length, 7);
+  const cotidiano = gallery.match(/<article>[\s\S]*?<\/article>/)?.[0];
+  assert.ok(cotidiano);
+  assert.match(cotidiano, /<h3>Cotidiano PB<\/h3>/);
+  assert.match(cotidiano, /href="https:\/\/cotidianopb\.vercel\.app\/"/);
+  assert.doesNotMatch(cotidiano, /href="https:\/\/github\.com/);
   for (const label of ["Projeto anterior", "Próximo projeto"]) {
     assert.match(html, new RegExp(`<button\\b(?=[^>]*aria-label="${label}")(?=[^>]*aria-controls="project-gallery")`));
   }
