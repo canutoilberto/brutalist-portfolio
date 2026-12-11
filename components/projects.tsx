@@ -5,6 +5,14 @@ import { ChevronLeft, ChevronRight, ExternalLink, Github } from "lucide-react";
 
 const projects = [
   {
+    title: "Cotidiano PB",
+    description: "Redesign do portal de notícias de João Pessoa e da Paraíba, com conteúdo do WordPress.",
+    image: "/projetos/cotidiano-pb.webp",
+    imageHeight: 784,
+    tags: ["Next.js", "WordPress", "Tailwind CSS", "GSAP"],
+    demoLink: "https://cotidianopb.vercel.app/",
+  },
+  {
     title: "E-sports Center",
     description: "Plataforma de notícias sobre e-sports.",
     image: "/projetos/e-sports-center.webp",
@@ -88,7 +96,7 @@ export default function Projects() {
         <div className="portfolio-section-heading">
           <div>
             <h2 id="projects-title" className="portfolio-section-title">Projetos.</h2>
-            <p className="portfolio-section-intro">Demonstrações navegáveis com código-fonte.</p>
+            <p className="portfolio-section-intro">Explore os projetos e suas demonstrações.</p>
           </div>
 
           <div className="portfolio-gallery-controls">
@@ -163,14 +171,16 @@ export default function Projects() {
                     {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
                   </ul>
                   <div className="portfolio-project-links">
-                    <a
-                      href={project.repoLink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Código de ${project.title}`}
-                    >
-                      <Github aria-hidden="true" size={17} /> Código
-                    </a>
+                    {project.repoLink && (
+                      <a
+                        href={project.repoLink}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Código de ${project.title}`}
+                      >
+                        <Github aria-hidden="true" size={17} /> Código
+                      </a>
+                    )}
                     <a
                       href={project.demoLink}
                       target="_blank"

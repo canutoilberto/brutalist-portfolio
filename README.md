@@ -4,7 +4,7 @@ Portfólio pessoal de um desenvolvedor fullstack. A interface combina tipografia
 
 ## O que você encontra
 
-- Projetos demonstrativos em uma galeria horizontal, com links para o código e a versão navegável.
+- Projetos demonstrativos em uma galeria horizontal, com demonstrações navegáveis e links para os repositórios públicos.
 - Trajetória profissional e painel de tecnologias organizado por categorias.
 - Navegação por teclado e toque, temas claro e escuro e suporte à preferência por movimento reduzido.
 - Contato direto por e-mail e LinkedIn, com opção de copiar o endereço.
