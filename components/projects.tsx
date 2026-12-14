@@ -68,6 +68,11 @@ const projects = [
   },
 ];
 
+function projectSrcSet(image: string) {
+  const base = image.replace(/\.webp$/, "");
+  return `${base}-384.webp 384w, ${base}-640.webp 640w, ${base}-960.webp 960w, ${image} 1260w`;
+}
+
 export default function Projects() {
   const trackRef = useRef<HTMLOListElement>(null);
   const [activeProject, setActiveProject] = useState(0);
@@ -150,16 +155,18 @@ export default function Projects() {
             }
           }}
         >
-          {projects.map((project, index) => (
+          {projects.map((project) => (
             <li key={project.title} className="portfolio-project-slide">
               <article>
                 <div className="portfolio-project-image">
                   <img
                     src={project.image}
+                    srcSet={projectSrcSet(project.image)}
+                    sizes="auto, min(85vw - 2.125rem, 34rem)"
                     alt=""
                     height={project.imageHeight}
                     width={1260}
-                    loading={index < 2 ? "eager" : "lazy"}
+                    loading="lazy"
                     fetchPriority="low"
                     decoding="async"
                   />
