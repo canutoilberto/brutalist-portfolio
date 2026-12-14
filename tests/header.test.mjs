@@ -29,6 +29,33 @@ test("a página inicial inclui o retrato e os destinos das ações", async () =>
   }
 });
 
+test("o retrato principal tem um único preload responsivo de alta prioridade", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const portrait = html.match(/<img\b[^>]*class="portfolio-portrait-image"[^>]*>/)?.[0];
+  const preloads = html.match(/<link\b(?=[^>]*rel="preload")[^>]*retrato-ilberto[^>]*>/g) ?? [];
+  assert.ok(portrait);
+  assert.equal(preloads.length, 1);
+  assert.match(preloads[0], /as="image"/);
+  assert.match(preloads[0], /fetchpriority="high"/i);
+  assert.match(portrait, /fetchpriority="high"/i);
+  assert.doesNotMatch(portrait, /loading="lazy"/);
+
+  const candidates = portrait.match(/\bsrcset="([^"]+)"/i)?.[1];
+  const sizes = portrait.match(/\bsizes="([^"]+)"/i)?.[1];
+  assert.ok(candidates && sizes);
+  assert.equal(preloads[0].match(/imagesrcset="([^"]+)"/i)?.[1], candidates);
+  assert.equal(preloads[0].match(/imagesizes="([^"]+)"/i)?.[1], sizes);
+  assert.match(candidates, / 360w\b/);
+  assert.match(candidates, / 1024w\b/);
+  for (const candidate of candidates.split(", ")) {
+    const [path, width] = candidate.split(" ");
+    assert.match(path, /^\/retrato-ilberto-\d+\.webp$/);
+    assert.equal(width, path.match(/\d+/)[0] + "w");
+    const image = await readFile(new URL(path.slice(1), new URL("../public/", import.meta.url)));
+    assert.ok(image.length > 0 && image.length < 220 * 1024, path);
+  }
+});
+
 test("o menu nas páginas jurídicas direciona para as seções da página inicial", async () => {
   for (const route of ["politica-de-privacidade", "termos-de-uso"]) {
     const html = await readFile(new URL(`${route}.html`, builtPages), "utf8");

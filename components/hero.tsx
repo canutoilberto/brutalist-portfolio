@@ -2,8 +2,19 @@
 
 import type { PointerEvent } from "react";
 import { ArrowDown, Github, Linkedin, Mail } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
+
+// Com object-fit: contain, a altura da moldura limita a largura do retrato (2:3).
+const portraitSizes = [
+  "(min-width: 36rem) and (max-height: 32rem) 36vh",
+  "(max-width: 47.999rem) and (max-height: 45rem) 18vh",
+  "(max-width: 47.999rem) min(60vw - 2.5rem, 18rem)",
+  "min(27vw, 43vh, 22rem)",
+].join(", ");
+
+const portraitSrcSet = [240, 360, 480, 640, 768, 1024]
+  .map((width) => `/retrato-ilberto-${width}.webp ${width}w`)
+  .join(", ");
 
 function movePortrait(event: PointerEvent<HTMLDivElement>) {
   if (
@@ -55,12 +66,14 @@ export default function Hero() {
             onPointerCancel={resetPortrait}
           >
             <div className="portfolio-portrait-stage">
-              <Image
+              <img
                 src="/retrato-ilberto.webp"
                 alt="Retrato em pixel art de Ilberto Canuto, de braços cruzados"
                 width={1024}
                 height={1536}
-                priority
+                srcSet={portraitSrcSet}
+                sizes={portraitSizes}
+                fetchPriority="high"
                 className="portfolio-portrait-image"
               />
             </div>
