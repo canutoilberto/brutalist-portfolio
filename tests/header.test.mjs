@@ -110,6 +110,37 @@ test("a galeria tem controles identificados e os sete projetos no HTML", async (
   }
 });
 
+test("a galeria oferece imagens responsivas com carregamento sob demanda", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const images = html.match(/<img\b[^>]*src="\/projetos\/[^"]+"[^>]*>/g) ?? [];
+  assert.equal(images.length, 7);
+  const publicDir = new URL("../public/", import.meta.url);
+
+  for (const image of images) {
+    assert.match(image, /loading="lazy"/);
+    assert.match(image, /sizes="auto, [^"]+"/);
+    const base = image.match(/src="\/projetos\/([\w-]+)\.webp"/)[1];
+    const candidates = image.match(/srcset="([^"]+)"/i)[1].split(", ");
+    for (const width of [384, 640, 960, 1260]) {
+      const file = width === 1260 ? base : `${base}-${width}`;
+      const path = `projetos/${file}.webp`;
+      assert.ok(candidates.includes(`/${path} ${width}w`), path);
+      const bytes = await readFile(new URL(path, publicDir));
+      assert.equal(bytes.toString("ascii", 8, 12), "WEBP", path);
+    }
+  }
+});
+
+test("o build incorpora a fonte Pixelify sem encadear outra folha de estilos", async () => {
+  const html = await readFile(new URL("index.html", builtPages), "utf8");
+  const styles = html.matchAll(/<link\b[^>]*rel="stylesheet"[^>]*href="\/_next\/(static\/css\/[\w.-]+\.css)"/g);
+  const css = await Promise.all(Array.from(styles, ([, path]) =>
+    readFile(new URL(path, new URL("../../", builtPages)), "utf8")
+  ));
+  assert.match(css.join("\n"), /@font-face\s*\{[^}]*Pixelify Sans/i);
+  assert.doesNotMatch(css.join("\n"), /@import[^;]*pixelify-sans\.css/i);
+});
+
 test("a seção Minha stack aponta para ícones locais e inclui GitLab em Ferramentas", async () => {
   const html = await readFile(new URL("index.html", builtPages), "utf8");
   const sprite = await readFile(new URL("../public/stack-icons.svg", import.meta.url), "utf8");
